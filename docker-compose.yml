@@ -1,0 +1,26 @@
+services:
+  krishisense:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes:
+      - .:/app
+      - ks_data:/data
+    command: >
+      sh -c "pip install --no-cache-dir -r requirements.txt &&
+             uvicorn api.main:app --host 0.0.0.0 --port 8000"
+    environment:
+      KRISHISENSE_ENV: production
+      SQLITE_PATH: /data/krishisense.db
+      BACKUP_DIR: /data/backups
+      OWNER_EMAIL: ${OWNER_EMAIL:?Set OWNER_EMAIL}
+      OWNER_PASSWORD: ${OWNER_PASSWORD:?Set OWNER_PASSWORD}
+      OWNER_NAME: ${OWNER_NAME:-Farm Owner}
+      OWNER_TIMEZONE: ${OWNER_TIMEZONE:-Asia/Kolkata}
+      COOKIE_SECURE: "true"
+      KRISHISENSE_SECRET_KEY: ${KRISHISENSE_SECRET_KEY:?Set KRISHISENSE_SECRET_KEY}
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+volumes:
+  ks_data:

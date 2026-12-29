@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1B4332">
+  <meta name="description" content="KrishiSense — mobile-first smart irrigation and crop monitoring for real field records, verified weather, and sensor measurements.">
+  <title>KrishiSense — Smart Irrigation and Crop Monitoring</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles/base.css">
+  <link rel="stylesheet" href="/styles/components.css">
+  <link rel="stylesheet" href="/styles/layout.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div id="app" class="app-shell">
+    <header class="app-header" id="app-header" hidden>
+      <div class="header-inner">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">KS</div>
+          <div>
+            <div class="brand-name">KrishiSense</div>
+            <div class="brand-sub" id="header-farm-label"></div>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <button type="button" class="btn btn-surface btn-field-select" id="btn-open-fields" aria-haspopup="dialog">
+            <span class="field-select-label" id="field-select-text">My fields</span>
+          </button>
+
+          <label class="sr-only" for="lang-select">Language</label>
+          <select id="lang-select" class="select-compact" aria-label="Language">
+            <option value="en">English</option>
+            <option value="mr">मराठी</option>
+            <option value="hi">हिन्दी</option>
+          </select>
+
+          <button type="button" class="btn btn-outline btn-header-action" id="btn-theme-toggle" aria-label="Switch color theme">Dark theme</button>
+          <button type="button" class="btn btn-outline btn-header-action" id="btn-refresh">Refresh</button>
+          <button type="button" class="btn btn-outline btn-header-action" id="btn-sign-out">Sign out</button>
+        </div>
+      </div>
+
+      <div class="status-strip" id="status-strip" aria-live="polite">
+        <span id="connection-status" class="status-text">Online</span>
+        <span id="last-updated-text" class="status-text"></span>
+        <button type="button" class="btn-link" id="btn-sync-now" hidden>Sync now</button>
+      </div>
+    </header>
+
+    <div class="workspace-frame">
+      <nav class="side-nav" id="side-nav" aria-label="Primary navigation" hidden>
+        <button type="button" class="nav-tab" data-tab="today">Today</button>
+        <button type="button" class="nav-tab" data-tab="water">Water</button>
+        <button type="button" class="nav-tab" data-tab="crop">Crop</button>
+        <button type="button" class="nav-tab" data-tab="sensors">Sensors</button>
+        <button type="button" class="nav-tab" data-tab="records">Records</button>
+      </nav>
+
+      <main id="main-content" class="main-content" tabindex="-1">
+        <div id="banner-region" aria-live="polite"></div>
+        <div id="view-root" class="view-root">
+          <div class="card">
+            <h1 class="heading-xl">KrishiSense</h1>
+            <p class="body-muted">Loading application...</p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Mobile navigation" hidden>
+      <button type="button" class="bottom-tab" data-tab="today">Today</button>
+      <button type="button" class="bottom-tab" data-tab="water">Water</button>
+      <button type="button" class="bottom-tab" data-tab="crop">Crop</button>
+      <button type="button" class="bottom-tab" data-tab="sensors">Sensors</button>
+      <button type="button" class="bottom-tab" data-tab="records">Records</button>
+    </nav>
+  </div>
+
+  <div id="modal-root" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="modal-title" class="heading-md">Dialog</h2>
+        <button type="button" class="btn btn-outline" id="modal-close">Close</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

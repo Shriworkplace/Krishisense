@@ -1,0 +1,323 @@
+/* Responsive Mobile-First Layout (320px phone -> 2-column desktop) */
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--header-bg);
+  color: var(--header-ink);
+  border-bottom: 3px solid var(--header-border);
+}
+
+.header-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--brand-100);
+  color: var(--brand-800);
+  border: 1px solid var(--brand-200);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 1.05rem;
+  letter-spacing: -0.04em;
+  flex-shrink: 0;
+}
+
+.brand-name {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.brand-sub {
+  font-size: 0.875rem;
+  color: var(--header-sub);
+  line-height: 1.2;
+}
+
+.header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-header .btn-surface {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+}
+
+.app-header .btn-outline {
+  color: var(--header-ink);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.app-header .btn-outline:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.app-header .select-compact {
+  background: var(--status-strip-bg);
+  color: var(--header-ink);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.btn-header-action {
+  padding: 8px 12px;
+}
+
+.status-strip {
+  background: var(--status-strip-bg);
+  color: var(--status-strip-ink);
+  padding: 6px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  font-size: 0.875rem;
+}
+
+.status-strip .btn-link {
+  color: var(--status-strip-link);
+  padding: 2px 6px;
+  min-height: 28px;
+}
+
+.workspace-frame {
+  flex: 1;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.side-nav {
+  display: none;
+}
+
+.main-content {
+  flex: 1;
+  padding: 16px 14px calc(var(--bottom-nav-height) + 28px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.view-root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.screen-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.screen-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Mobile bottom 5-tab bar (text-only, >= 48px height) */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  background: var(--nav-bg);
+  border-top: 2px solid var(--border-subtle);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-shadow: var(--shadow-nav);
+}
+
+.bottom-tab {
+  min-height: var(--bottom-nav-height);
+  padding: 6px 2px;
+  border: none;
+  border-top: 3px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+  word-break: break-word;
+  line-height: 1.15;
+}
+
+.bottom-tab.is-active {
+  color: var(--brand-800);
+  background: var(--brand-100);
+  border-top-color: var(--brand-800);
+}
+
+/* Modal / Dialog sheet */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: var(--backdrop-bg);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 680px;
+  max-height: 92vh;
+  background: var(--bg-surface);
+  border-radius: 18px 18px 0 0;
+  box-shadow: var(--shadow-sheet);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--bg-subtle);
+}
+
+.modal-body {
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Wide tablet & desktop: side navigation rail + two-column layout */
+@media (min-width: 900px) {
+  .workspace-frame {
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 22px 20px 40px;
+    gap: 24px;
+  }
+
+  .side-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 210px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 106px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .nav-tab {
+    min-height: var(--touch-target);
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    border: 1.5px solid transparent;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: var(--text-base);
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .nav-tab:hover {
+    background: var(--bg-subtle);
+    color: var(--ink-primary);
+  }
+
+  .nav-tab.is-active {
+    background: var(--brand-800);
+    color: var(--on-brand);
+  }
+
+  .main-content {
+    padding: 0;
+  }
+
+  .bottom-nav {
+    display: none;
+  }
+
+  .screen-grid--two {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .modal-backdrop {
+    align-items: center;
+    padding: 24px;
+  }
+
+  .modal-sheet {
+    border-radius: var(--radius-lg);
+  }
+}
+
+/* Very small phones (320px) */
+@media (max-width: 420px) {
+  .header-inner {
+    padding: 10px 12px;
+  }
+
+  .card,
+  .decision-card {
+    padding: 16px;
+  }
+
+  .header-controls {
+    width: 100%;
+  }
+
+  .header-controls .btn-field-select {
+    flex: 1 1 100%;
+  }
+
+  .header-controls .select-compact,
+  .header-controls .btn-header-action {
+    flex: 1 1 auto;
+  }
+}

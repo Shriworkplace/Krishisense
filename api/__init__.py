@@ -1,0 +1,1 @@
+"""KrishiSense FastAPI backend package."""

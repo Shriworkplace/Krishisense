@@ -1,0 +1,12 @@
+{
+  "name": "KrishiSense — Smart Irrigation and Crop Monitoring",
+  "short_name": "KrishiSense",
+  "description": "Mobile-first smart irrigation advice, field record keeping, and sensor monitoring.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5F2EB",
+  "theme_color": "#1B4332",
+  "orientation": "portrait-primary",
+  "lang": "en"
+}
