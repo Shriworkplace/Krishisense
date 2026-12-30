@@ -38,7 +38,11 @@ def _set_cookie(response: Response, token: str) -> None:
 
 @router.get("/auth/status")
 def auth_status() -> dict[str, Any]:
-    return {"owner_configured": is_owner_configured(), "public_signup": False}
+    return {
+        "owner_configured": is_owner_configured(),
+        "public_signup": False,
+        "demo_open_access": settings.demo_open_access,
+    }
 
 
 @router.post("/auth/setup-owner", status_code=status.HTTP_201_CREATED)

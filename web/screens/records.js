@@ -1,4 +1,5 @@
 import { apiRequest } from '../data/api.js';
+import { renderRecordsActivityChartSvg } from '../data/diagrams.js';
 import { escapeHtml, fmtDate, fmtWithUnit } from '../data/format.js';
 import { t } from '../locales/index.js';
 
@@ -9,8 +10,8 @@ export function renderRecordsScreen(container, { summary, history, actions, onRe
   }
 
   const syncLabel = (status) => {
-    if (status === 'applied_by_controller') return 'Applied by controller';
-    if (status === 'waiting_for_controller') return 'Waiting for controller';
+    if (status === 'applied_by_controller') return 'Applied by hardware';
+    if (status === 'waiting_for_controller') return 'Waiting for hardware';
     if (status === 'conflict') return 'Needs review';
     return status || '';
   };
@@ -52,29 +53,32 @@ export function renderRecordsScreen(container, { summary, history, actions, onRe
   ].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
   container.innerHTML = `
-    <div class="screen-grid screen-grid--two">
-      <div class="screen-col">
-        <section class="card">
-          <div class="card-header">
-            <h1 class="heading-xl">Field records</h1>
-            <span class="status-pill">${mergedEvents.length} entries</span>
-          </div>
-          ${mergedEvents.length ? `
-            <div class="row-list">
-              ${mergedEvents.map((ev) => `
-                <div class="data-row">
-                  <div class="data-row-head">
-                    <span class="heading-md">${escapeHtml(ev.kind)} — ${escapeHtml(fmtDate(ev.date))}</span>
-                    <span class="status-pill ${ev.badge === 'Applied by controller' ? 'status-pill--ok' : 'status-pill--warn'}">${escapeHtml(ev.badge)}</span>
-                  </div>
-                  <div class="body-text">${escapeHtml(ev.summary)}</div>
-                  ${ev.note ? `<div class="meta-text">${escapeHtml(ev.note)}</div>` : ''}
-                </div>
-              `).join('')}
-            </div>
-          ` : `<div class="empty-state"><p>${escapeHtml(t('common.none'))}</p></div>`}
-        </section>
+    <section class="card">
+      <div class="card-header">
+        <h1 class="heading-xl">Your farm diary</h1>
+        <span class="status-pill">${mergedEvents.length} total entries</span>
       </div>
+      <div class="chart-box-sm">${renderRecordsActivityChartSvg(history)}</div>
+    </section>
+
+    <div class="screen-grid screen-grid--two">
+      <section class="card">
+        <h2 class="heading-lg">Past notes</h2>
+        ${mergedEvents.length ? `
+          <div class="row-list">
+            ${mergedEvents.map((ev) => `
+              <div class="data-row">
+                <div class="data-row-head">
+                  <span class="heading-md">${escapeHtml(ev.kind)} — ${escapeHtml(fmtDate(ev.date))}</span>
+                  <span class="status-pill ${ev.badge === 'Applied by hardware' ? 'status-pill--ok' : 'status-pill--warn'}">${escapeHtml(ev.badge)}</span>
+                </div>
+                <div class="body-text">${escapeHtml(ev.summary)}</div>
+                ${ev.note ? `<div class="meta-text">${escapeHtml(ev.note)}</div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        ` : `<div class="empty-state"><p>${escapeHtml(t('common.none'))}</p></div>`}
+      </section>
 
       <div class="screen-col">
         <section class="card">
@@ -166,7 +170,7 @@ export function renderRecordsScreen(container, { summary, history, actions, onRe
               method: 'POST',
               body: { content_hash: lastValidated.content_hash },
             });
-            await onRefresh('CSV import committed (waiting for controller sync).');
+            await onRefresh('CSV import committed (waiting for hardware sync).');
           } catch (err) {
             onNotify('error', err.message);
           }

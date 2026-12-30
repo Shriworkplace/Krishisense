@@ -71,6 +71,19 @@ class Database:
         now = utc_now_iso()
         with self.connection() as conn:
             conn.executescript(sql_text)
+            # Safe additive migration for existing SQLite databases (live weather columns)
+            existing_cols = {
+                r["name"] for r in conn.execute("PRAGMA table_info(weather_runs)").fetchall()
+            }
+            for col_def in (
+                ("current_temp_c", "REAL"),
+                ("current_rh_pct", "REAL"),
+                ("current_precip_mm", "REAL"),
+                ("current_wind_kmh", "REAL"),
+                ("current_time", "TEXT"),
+            ):
+                if col_def[0] not in existing_cols:
+                    conn.execute(f"ALTER TABLE weather_runs ADD COLUMN {col_def[0]} {col_def[1]}")
             row = conn.execute("SELECT id, password_hash FROM owner_settings WHERE id = 1").fetchone()
             if row is None:
                 pw_hash = None

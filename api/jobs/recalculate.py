@@ -314,7 +314,7 @@ def compute_zone_summary(zone: dict[str, Any], *, persist_mirror_if_empty: bool 
             "farm_connection_lost",
             92,
             f"link_lost:{assignment['device_id']}",
-            "Farm connection lost. The ESP32 continues logging locally; remote entries wait until it reconnects.",
+            "Farm connection lost. KrishiSense hardware continues logging locally; remote entries wait until it reconnects.",
             {"device_uid": assignment["device_uid"], "last_seen_at": assignment.get("last_seen_at")},
         )
     elif assignment:

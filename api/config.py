@@ -37,6 +37,7 @@ class Settings:
     settling_minutes: int
     today_refresh_seconds: int
     cookie_secure: bool
+    demo_open_access: bool
     cors_origins: tuple[str, ...]
     session_ttl_days: int
     rule_version: str
@@ -68,6 +69,7 @@ def load_settings() -> Settings:
         settling_minutes=int(os.getenv("IRRIGATION_SETTLING_MINUTES", "180")),
         today_refresh_seconds=int(os.getenv("TODAY_REFRESH_SECONDS", "60")),
         cookie_secure=_parse_bool(os.getenv("COOKIE_SECURE"), False),
+        demo_open_access=_parse_bool(os.getenv("DEMO_OPEN_ACCESS"), False),
         cors_origins=origins,
         session_ttl_days=int(os.getenv("SESSION_TTL_DAYS", "30")),
         rule_version="ks-rules-1.0.0",

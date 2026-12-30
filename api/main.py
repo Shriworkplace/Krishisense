@@ -66,7 +66,7 @@ app.include_router(fields_zones.router, prefix="/api/v1")
 app.include_router(device_sync.router, prefix="/api/v1")
 
 if WEB_DIR.exists():
-    for subdir in ("styles", "screens", "data", "locales"):
+    for subdir in ("styles", "screens", "data", "locales", "assets"):
         path = WEB_DIR / subdir
         if path.exists():
             app.mount(f"/{subdir}", StaticFiles(directory=str(path)), name=subdir)

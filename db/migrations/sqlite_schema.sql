@@ -297,7 +297,12 @@ CREATE TABLE IF NOT EXISTS weather_runs (
     fetched_at TEXT NOT NULL,
     expires_at TEXT NOT NULL,
     status TEXT NOT NULL CHECK (status IN ('ok', 'failed', 'expired')),
-    error_reason TEXT
+    error_reason TEXT,
+    current_temp_c REAL,
+    current_rh_pct REAL,
+    current_precip_mm REAL,
+    current_wind_kmh REAL,
+    current_time TEXT
 );
 
 CREATE TABLE IF NOT EXISTS forecast_days (

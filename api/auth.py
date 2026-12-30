@@ -87,16 +87,30 @@ def _extract_token(request: Request) -> str | None:
 
 def require_owner(request: Request) -> dict[str, Any]:
     token = _extract_token(request)
-    if not token:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail={"code": "authentication_required", "field": "session", "action": "Sign in as the farm owner."},
-        )
     # Explicitly ensure a device token can NEVER authenticate as an owner session
-    if token.startswith("ksd_"):
+    if token and token.startswith("ksd_"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={"code": "device_token_forbidden", "field": "session", "action": "Device credentials cannot access owner sessions."},
+        )
+    if not token:
+        if settings.demo_open_access:
+            owner = get_owner_settings()
+            return {
+                "owner_email": owner["owner_email"],
+                "owner_name": owner["owner_name"],
+                "farm_name": owner["farm_name"],
+                "timezone": owner["timezone"],
+                "language": owner["language"],
+                "latitude": owner["latitude"],
+                "longitude": owner["longitude"],
+                "local_access_url": owner["local_access_url"],
+                "paired_device_id": owner["paired_device_id"],
+                "last_controller_sync_at": owner["last_controller_sync_at"],
+            }
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"code": "authentication_required", "field": "session", "action": "Sign in as the farm owner."},
         )
     row = db.fetch_one("SELECT expires_at FROM sessions WHERE token_hash = ?", (hash_token(token),))
     if not row:

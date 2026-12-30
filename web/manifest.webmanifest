@@ -1,12 +1,26 @@
 {
   "name": "KrishiSense — Smart Irrigation and Crop Monitoring",
   "short_name": "KrishiSense",
-  "description": "Mobile-first smart irrigation advice, field record keeping, and sensor monitoring.",
+  "description": "Simple smart irrigation helper and crop diary with live weather and field box sync.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#F5F2EB",
+  "background_color": "#F6F5F1",
   "theme_color": "#1B4332",
   "orientation": "portrait-primary",
-  "lang": "en"
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }

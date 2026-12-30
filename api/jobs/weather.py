@@ -1,4 +1,4 @@
-"""Open-Meteo weather retrieval for the single private farm (Option C)."""
+"""Open-Meteo real-time + 7-day weather retrieval for KrishiSense (Option C)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from api.config import settings
 from api.db import db, new_id
 
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
-ATTRIBUTION = "Weather forecast data by Open-Meteo.com (CC BY 4.0)"
+ATTRIBUTION = "Weather data by Open-Meteo.com (CC BY 4.0)"
 
 
 def fetch_and_store_forecast(*, zone_id: str | None, latitude: float, longitude: float, timezone_name: str) -> dict[str, Any]:
@@ -38,6 +38,7 @@ def fetch_and_store_forecast(*, zone_id: str | None, latitude: float, longitude:
         "longitude": longitude,
         "timezone": timezone_name,
         "forecast_days": 7,
+        "current": "temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m",
         "daily": ",".join(
             [
                 "temperature_2m_min",
@@ -67,6 +68,7 @@ def fetch_and_store_forecast(*, zone_id: str | None, latitude: float, longitude:
         )
         return {"status": "failed", "reason": "weather_fetch_failed", "error": str(exc)[:200], "run_id": run_id}
 
+    current = payload.get("current") or {}
     daily = payload.get("daily") or {}
     dates = daily.get("time") or []
     t_min = daily.get("temperature_2m_min") or []
@@ -94,10 +96,26 @@ def fetch_and_store_forecast(*, zone_id: str | None, latitude: float, longitude:
         """
         INSERT INTO weather_runs (
             id, zone_id, provider, attribution, latitude, longitude, timezone,
-            fetched_at, expires_at, status, error_reason
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'ok', NULL)
+            fetched_at, expires_at, status, error_reason,
+            current_temp_c, current_rh_pct, current_precip_mm, current_wind_kmh, current_time
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'ok', NULL, ?, ?, ?, ?, ?)
         """,
-        (run_id, zone_id, "open-meteo", ATTRIBUTION, latitude, longitude, timezone_name, fetched_at, expires_at),
+        (
+            run_id,
+            zone_id,
+            "open-meteo",
+            ATTRIBUTION,
+            latitude,
+            longitude,
+            timezone_name,
+            fetched_at,
+            expires_at,
+            current.get("temperature_2m"),
+            current.get("relative_humidity_2m"),
+            current.get("precipitation"),
+            current.get("wind_speed_10m"),
+            current.get("time"),
+        ),
     )
 
     for idx, d in enumerate(dates):
@@ -128,8 +146,11 @@ def get_latest_forecast(zone_id: str) -> dict[str, Any]:
             "status": "unavailable",
             "provider": None,
             "attribution": None,
+            "latitude": None,
+            "longitude": None,
             "fetched_at": None,
             "expires_at": None,
+            "current": None,
             "days": [],
             "reason": "no_forecast_available",
         }
@@ -139,12 +160,24 @@ def get_latest_forecast(zone_id: str) -> dict[str, Any]:
         "SELECT valid_date, temp_min_c, temp_max_c, precip_probability_max_pct, precip_sum_mm, et0_mm FROM forecast_days WHERE weather_run_id = ? ORDER BY valid_date ASC",
         (run["id"],),
     )
+    current = None
+    if run.get("current_temp_c") is not None or run.get("current_rh_pct") is not None:
+        current = {
+            "temp_c": run.get("current_temp_c"),
+            "rh_pct": run.get("current_rh_pct"),
+            "precip_mm": run.get("current_precip_mm"),
+            "wind_kmh": run.get("current_wind_kmh"),
+            "time": run.get("current_time"),
+        }
     return {
         "status": "fresh" if is_fresh else "expired",
         "provider": run["provider"],
         "attribution": run["attribution"],
+        "latitude": run.get("latitude"),
+        "longitude": run.get("longitude"),
         "fetched_at": run["fetched_at"],
         "expires_at": run["expires_at"],
+        "current": current,
         "days": days,
         "reason": None if is_fresh else "forecast_expired",
     }

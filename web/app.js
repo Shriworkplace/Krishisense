@@ -7,6 +7,7 @@ import { getLang, setLang, t } from './locales/index.js';
 import { renderAuthScreen } from './screens/auth.js';
 import { renderCropScreen } from './screens/crop.js';
 import { openFieldsModal } from './screens/fields-modal.js';
+import { renderHardwareConnectScreen } from './screens/hardware-connect.js';
 import {
   openAddFieldForm,
   openApplicationForm,
@@ -49,6 +50,9 @@ if (themeToggleBtn) {
   themeToggleBtn.addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     applyTheme(next);
+    if (state.summary && (state.activeTab === 'today' || state.activeTab === 'sensors')) {
+      renderActiveTab();
+    }
   });
 }
 const sideNavEl = document.getElementById('side-nav');
@@ -79,6 +83,37 @@ const modal = {
     modalBody.innerHTML = '';
   },
 };
+
+function maybeShowWateringPopup(summary) {
+  if (!summary || summary.decision_code !== 'water_needed_today') return;
+  if (!modalRoot.hidden) return;
+  const popupKey = `ks_water_popup_${summary.zone_id}_${summary.local_date}`;
+  if (sessionStorage.getItem(popupKey) === '1') return;
+  sessionStorage.setItem(popupKey, '1');
+  const ws = summary.water_summary || {};
+  const qtyHtml = ws.litres_required != null
+    ? `<p class="body-text"><strong>Required water:</strong> ${escapeHtml(Math.round(ws.litres_required).toLocaleString())} litres${ws.pump_hours != null ? ` (about ${escapeHtml(Number(ws.pump_hours).toFixed(2))} hours)` : ''}.</p>`
+    : '';
+  modal.open(
+    'Water needed today',
+    `
+      <div class="alert-item alert-item--info">
+        <div class="heading-lg">${escapeHtml(summary.field_name)} needs irrigation today</div>
+        <p class="body-text">Your root-zone balance reached the watering trigger and no rain deferral applies.</p>
+        ${qtyHtml}
+      </div>
+      <div class="action-row">
+        <button type="button" class="btn btn-water" id="wp-record-now">Record irrigation</button>
+        <button type="button" class="btn btn-outline" id="wp-later">Remind me later</button>
+      </div>
+    `
+  );
+  modal.body.querySelector('#wp-record-now').addEventListener('click', () => {
+    modal.close();
+    buildActions().recordIrrigation();
+  });
+  modal.body.querySelector('#wp-later').addEventListener('click', () => modal.close());
+}
 
 document.getElementById('modal-close').addEventListener('click', () => modal.close());
 modalRoot.addEventListener('click', (e) => {
@@ -265,6 +300,39 @@ function buildActions() {
           await loadFieldsAndSelect(state.activeZoneId);
         },
       }),
+    useMyLocation: () => {
+      if (!('geolocation' in navigator)) {
+        setBanner('error', 'Location access is not supported on this browser. Enter coordinates in Farm settings.');
+        renderBanner();
+        return;
+      }
+      setBanner('warn', 'Detecting your location for real-time weather...');
+      renderBanner();
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          try {
+            const lat = Number(pos.coords.latitude.toFixed(4));
+            const lon = Number(pos.coords.longitude.toFixed(4));
+            const updated = await apiRequest('/owner/settings', {
+              method: 'PATCH',
+              body: { latitude: lat, longitude: lon },
+            });
+            state.owner = updated.owner;
+            await apiRequest(`/zones/${state.activeZoneId}/forecast/refresh`, { method: 'POST' });
+            setBanner('success', `Real-time weather loaded for ${lat}, ${lon}.`);
+            await loadZoneData(state.activeZoneId);
+          } catch (err) {
+            setBanner('error', err.message || 'Could not load weather for your location.');
+            renderBanner();
+          }
+        },
+        () => {
+          setBanner('error', 'Location permission denied. Enter latitude and longitude in Farm settings.');
+          renderBanner();
+        },
+        { enableHighAccuracy: false, timeout: 10000 }
+      );
+    },
     refreshWeather: async () => {
       try {
         await apiRequest(`/zones/${state.activeZoneId}/forecast/refresh`, { method: 'POST' });
@@ -303,13 +371,13 @@ function renderActiveTab() {
   };
 
   if (state.activeTab === 'today') {
-    renderTodayScreen(viewRoot, { summary: state.summary, isOfflineSnapshot: state.isOfflineSnapshot, actions, onAlertUpdated, onNotify });
+    renderTodayScreen(viewRoot, { summary: state.summary, readingsHistory: state.readingsHistory, isOfflineSnapshot: state.isOfflineSnapshot, actions, onAlertUpdated, onNotify });
   } else if (state.activeTab === 'water') {
-    renderWaterScreen(viewRoot, { summary: state.summary, plan: state.plan, compare: state.compare, actions });
+    renderWaterScreen(viewRoot, { summary: state.summary, plan: state.plan, history: state.history, compare: state.compare, actions });
   } else if (state.activeTab === 'crop') {
     renderCropScreen(viewRoot, { summary: state.summary, nutrition: state.nutrition, actions });
   } else if (state.activeTab === 'sensors') {
-    renderSensorsScreen(viewRoot, { summary: state.summary, actions });
+    renderSensorsScreen(viewRoot, { summary: state.summary, readingsHistory: state.readingsHistory, actions });
   } else if (state.activeTab === 'records') {
     renderRecordsScreen(viewRoot, {
       summary: state.summary,
@@ -336,12 +404,13 @@ async function loadZoneData(zoneId) {
   farmLabelEl.textContent = state.owner?.farm_name || selected?.name || '';
 
   try {
-    const [summary, plan, nutrition, history, compare] = await Promise.all([
+    const [summary, plan, nutrition, history, compare, readingsResp] = await Promise.all([
       apiRequest(`/zones/${reqZoneId}/today`, { signal: controller.signal }),
       apiRequest(`/zones/${reqZoneId}/plan`, { signal: controller.signal }),
       apiRequest(`/zones/${reqZoneId}/nutrition`, { signal: controller.signal }),
       apiRequest(`/zones/${reqZoneId}/history`, { signal: controller.signal }),
       apiRequest(`/zones/${reqZoneId}/compare`, { signal: controller.signal }),
+      apiRequest(`/zones/${reqZoneId}/readings?limit=72`, { signal: controller.signal }).catch(() => ({ readings: [] })),
     ]);
     if (state.activeZoneId !== reqZoneId) return;
 
@@ -355,10 +424,12 @@ async function loadZoneData(zoneId) {
     state.nutrition = nutrition;
     state.history = history;
     state.compare = compare;
+    state.readingsHistory = readingsResp?.readings || [];
     state.isOfflineSnapshot = false;
     state.lastServerSyncAt = summary.generated_at;
-    await saveSnapshot(OWNER_CACHE_SCOPE, `zone:${reqZoneId}`, { summary, plan, nutrition, history, compare }).catch(() => {});
+    await saveSnapshot(OWNER_CACHE_SCOPE, `zone:${reqZoneId}`, { summary, plan, nutrition, history, compare, readingsHistory: state.readingsHistory }).catch(() => {});
     renderActiveTab();
+    maybeShowWateringPopup(summary);
   } catch (err) {
     if (err.name === 'AbortError') return;
     const cached = await loadSnapshot(OWNER_CACHE_SCOPE, `zone:${reqZoneId}`).catch(() => null);
@@ -368,6 +439,7 @@ async function loadZoneData(zoneId) {
       state.nutrition = cached.data.nutrition;
       state.history = cached.data.history;
       state.compare = cached.data.compare;
+      state.readingsHistory = cached.data.readingsHistory || [];
       state.isOfflineSnapshot = true;
       state.lastServerSyncAt = cached.saved_at;
       renderActiveTab();
@@ -443,12 +515,56 @@ async function bootstrapSession() {
   clearBanner();
   try {
     const authStatus = await apiRequest('/auth/status');
+    const signOutBtn = document.getElementById('btn-sign-out');
+    if (signOutBtn) {
+      signOutBtn.hidden = Boolean(authStatus.demo_open_access);
+    }
     try {
       const settingsResp = await apiRequest('/owner/settings');
       state.owner = settingsResp.owner;
       if (state.owner.language) setLang(state.owner.language);
       updateLocalizedChrome();
       await refreshPendingCount();
+
+      // Hardware-first onboarding (recommended): prompt KrishiSense hardware connection
+      // unless a unit has already synced or the owner chose "Continue in manual mode".
+      const manualSkip = localStorage.getItem('ks_manual_skip') === '1';
+      let hasLiveHardware = false;
+      try {
+        const devResp = await apiRequest('/devices');
+        hasLiveHardware = (devResp.devices || []).some((d) => d.status === 'active' && d.last_seen_at);
+      } catch {
+        hasLiveHardware = false;
+      }
+
+      if (!hasLiveHardware && !manualSkip) {
+        const fieldsResp = await apiRequest('/fields');
+        state.fields = fieldsResp.fields || [];
+        showChrome(true);
+        sideNavEl.hidden = true;
+        bottomNavEl.hidden = true;
+        fieldsBtnEl.hidden = true;
+        farmLabelEl.textContent = state.owner?.farm_name || state.owner?.owner_name || '';
+        renderHardwareConnectScreen(viewRoot, {
+          fields: state.fields,
+          onPlotCreated: async (zoneId) => {
+            setActiveZone(zoneId);
+            const updated = await apiRequest('/fields');
+            state.fields = updated.fields || [];
+          },
+          onConnected: async () => {
+            localStorage.removeItem('ks_manual_skip');
+            setBanner('success', t('hardwareSetup.connected'));
+            await loadFieldsAndSelect();
+          },
+          onSkipManual: async () => {
+            localStorage.setItem('ks_manual_skip', '1');
+            await loadFieldsAndSelect();
+          },
+        });
+        return;
+      }
+
       await loadFieldsAndSelect();
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
@@ -554,6 +670,7 @@ document.getElementById('btn-sign-out').addEventListener('click', async () => {
   }
   await clearUserData(OWNER_CACHE_SCOPE).catch(() => {});
   await apiRequest('/auth/logout', { method: 'POST' }).catch(() => {});
+  localStorage.removeItem('ks_manual_skip');
   state.owner = null;
   state.fields = [];
   setActiveZone(null);

@@ -8,6 +8,7 @@ export const state = {
   nutrition: null,
   history: null,
   compare: null,
+  readingsHistory: [],
   unsyncedCount: 0,
   lastServerSyncAt: null,
   online: navigator.onLine,
@@ -29,6 +30,7 @@ export function setActiveZone(zoneId) {
   state.nutrition = null;
   state.history = null;
   state.compare = null;
+  state.readingsHistory = [];
   state.isOfflineSnapshot = false;
 }
 

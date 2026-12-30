@@ -522,15 +522,20 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: var(--radius-md);
-  background: var(--brand-100);
-  color: var(--brand-800);
-  border: 1px solid var(--brand-200);
-  font-weight: 900;
-  font-size: 1.35rem;
-  letter-spacing: -0.04em;
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  padding: 4px;
+  overflow: hidden;
+}
+
+.brand-logo-lg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 /* Simple accessible trend line SVG wrapper */
@@ -557,4 +562,206 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+/* Visual Diagrams Grid (Field view + Hardware stack) */
+.vis-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 820px) {
+  .vis-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.diagram-box {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px;
+}
+
+.diagram-box svg {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  display: block;
+}
+
+.chart-box svg {
+  height: auto;
+  max-height: 240px;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+/* Compact 7-day weather table */
+.table-scroll {
+  overflow-x: auto;
+}
+
+.wx-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-table th,
+.wx-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.wx-table th {
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+/* Friendly collapsible details card (keeps main screen calm) */
+details.details-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  box-shadow: var(--shadow-card);
+}
+
+details.details-card > summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--text-md);
+  font-weight: 800;
+  color: var(--ink-primary);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+details.details-card > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.details-card > summary::after {
+  content: 'Open';
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--water-800);
+  border: 1px solid var(--water-200);
+  background: var(--water-100);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+details.details-card[open] > summary::after {
+  content: 'Hide';
+}
+
+details.details-card .details-inner {
+  padding-top: 16px;
+  margin-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Circular Progress Rings (Water left / Temperature / Humidity) */
+.ring-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  text-align: center;
+}
+
+.ring-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ring-gauge {
+  width: 96px;
+  height: 96px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--ring-color, var(--water-700)) calc(var(--ring-pct, 0) * 1%), var(--border-subtle) 0);
+}
+
+.ring-inner {
+  width: 74px;
+  height: 74px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  display: grid;
+  place-items: center;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.ring-label {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.spark-svg {
+  width: 100%;
+  height: 32px;
+  display: block;
+}
+
+.should-water-q {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-secondary);
+}
+
+.chart-box-sm {
+  width: 100%;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px;
+}
+
+.chart-box-sm svg {
+  width: 100%;
+  height: auto;
+  display: block;
 }

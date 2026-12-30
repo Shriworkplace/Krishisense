@@ -8,7 +8,7 @@ export function renderAuthScreen(container, { ownerConfigured, onAuthenticated, 
     container.innerHTML = `
       <div class="auth-shell">
         <div class="auth-hero">
-          <div class="brand-mark-lg" aria-hidden="true">KS</div>
+          <div class="brand-mark-lg"><img src="/assets/logo-icon.png" alt="KrishiSense logo" class="brand-logo-lg-img"></div>
           <h1 class="heading-2xl">${escapeHtml(t('appName'))}</h1>
           <p>${escapeHtml(t('appTagline'))}</p>
           <p class="meta-text">${escapeHtml(isSetup ? t('auth.setupNotice') : t('auth.privateNotice'))}</p>

@@ -90,9 +90,9 @@ export function openFarmSettingsForm({ modal, owner, onDone }) {
         </div>
       </div>
       <div class="field-group">
-        <label class="field-label" for="fs-local-url">At farm local ESP32 address (${escapeHtml(t('common.optional'))})</label>
+        <label class="field-label" for="fs-local-url">At farm KrishiSense hardware address (${escapeHtml(t('common.optional'))})</label>
         <input id="fs-local-url" name="local_access_url" class="input" type="url" value="${escapeHtml(owner?.local_access_url || '')}">
-        <span class="field-help">Save a bookmark for when your phone is connected to the protected ESP32 Wi-Fi.</span>
+        <span class="field-help">Save a bookmark for when your phone is connected to the protected KrishiSense hardware Wi-Fi.</span>
       </div>
       <div class="action-row">
         <button type="submit" class="btn btn-primary">${escapeHtml(t('common.save'))}</button>
@@ -511,9 +511,9 @@ export function openStartingBalanceForm({ modal, summary, onDone }) {
 export function openPairDeviceForm({ modal, summary, onDone }) {
   modal.open(t('actions.pairDevice'), `
     <div data-form-error></div>
-    <p class="body-muted">Generate a one-time pairing code (valid 30 minutes). Your ESP32 claims its credential once and then syncs via <code>POST /api/v1/device/sync</code>.</p>
+    <p class="body-muted">Generate a one-time pairing code (valid 30 minutes). Your KrishiSense hardware claims its credential once and then syncs automatically over HTTPS.</p>
     <form class="form-stack" id="mf-pair">
-      <div class="field-group"><label class="field-label" for="dv-uid">Controller identifier (UID)</label><input id="dv-uid" name="device_uid" class="input" type="text" required></div>
+      <div class="field-group"><label class="field-label" for="dv-uid">KrishiSense hardware ID</label><input id="dv-uid" name="device_uid" class="input" type="text" required></div>
       <div class="field-group"><label class="field-label" for="dv-label">Label (${escapeHtml(t('common.optional'))})</label><input id="dv-label" name="label" class="input" type="text"></div>
       <div class="form-grid">
         <div class="field-group"><label class="field-label" for="dv-int">Sample interval (minutes)</label><input id="dv-int" name="sample_interval_minutes" class="input tabular" type="number" min="1" max="360" value="15" required></div>

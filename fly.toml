@@ -1,0 +1,38 @@
+# Fly.io configuration for KrishiSense (Option C — single private SQLite volume)
+# After `fly auth login`, create a unique app name if "krishisense-demo" is taken:
+#   fly launch --no-deploy --copy-config
+# Create the persistent volume for SQLite:
+#   fly volumes create ks_data --size 1 --region sin
+# Set secrets before first deploy:
+#   fly secrets set KRISHISENSE_SECRET_KEY="..." OWNER_EMAIL="..." OWNER_PASSWORD="..." CORS_ORIGINS="https://<your-app>.fly.dev"
+
+app = "krishisense-demo"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  KRISHISENSE_ENV = "production"
+  SQLITE_PATH = "/data/krishisense.db"
+  BACKUP_DIR = "/data/backups"
+  OWNER_NAME = "Farm Owner"
+  OWNER_TIMEZONE = "Asia/Kolkata"
+  COOKIE_SECURE = "true"
+  DEMO_OPEN_ACCESS = "true"
+
+[[mounts]]
+  source = "ks_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

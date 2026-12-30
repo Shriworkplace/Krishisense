@@ -1,11 +1,16 @@
 /* KrishiSense Service Worker (Option C) — caches versioned shell assets only.
  * Private API responses are NEVER placed in the static asset cache.
  */
-const SHELL_CACHE = 'krishisense-shell-v3';
+const SHELL_CACHE = 'krishisense-shell-v9';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
+  '/assets/favicon.png',
+  '/assets/logo-icon.png',
+  '/assets/logo-full.png',
+  '/assets/icon-192.png',
+  '/assets/icon-512.png',
   '/app.js',
   '/styles/base.css',
   '/styles/components.css',
@@ -20,7 +25,9 @@ const SHELL_ASSETS = [
   '/data/sync.js',
   '/data/speech.js',
   '/data/format.js',
+  '/data/diagrams.js',
   '/screens/auth.js',
+  '/screens/hardware-connect.js',
   '/screens/today.js',
   '/screens/water.js',
   '/screens/crop.js',
